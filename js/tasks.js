@@ -121,6 +121,18 @@ function getOpenTasks() {
   return sortByDueDate(open);
 }
 
+// counts the open tasks that are due in the next 2 days (or already too late)
+function countDueSoon() {
+  let count = 0;
+  let open = getOpenTasks();
+  for (let i = 0; i < open.length; i++) {
+    if (daysUntil(open[i].dueDate) <= 2) {
+      count++;
+    }
+  }
+  return count;
+}
+
 // gives back only the done tasks, sorted
 function getDoneTasks() {
   let done = tasks.filter(function (task) {

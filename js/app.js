@@ -1,6 +1,7 @@
 // app.js
 // this file connects the html with the logic from tasks.js
 // it shows the tasks on the page and listens for clicks
+// for the modal and the toast we use the javascript from bootstrap
 
 // get all the html elements we need
 const form = document.getElementById("taskForm");
@@ -8,14 +9,38 @@ const titleInput = document.getElementById("title");
 const subjectSelect = document.getElementById("subject");
 const dueDateInput = document.getElementById("dueDate");
 const descriptionInput = document.getElementById("description");
-const formError = document.getElementById("formError");
 
 const openList = document.getElementById("openList");
 const doneList = document.getElementById("doneList");
 const openEmpty = document.getElementById("openEmpty");
 const doneEmpty = document.getElementById("doneEmpty");
+
 const countOpen = document.getElementById("countOpen");
+const countSoon = document.getElementById("countSoon");
 const countDone = document.getElementById("countDone");
+const badgeOpen = document.getElementById("badgeOpen");
+const badgeDone = document.getElementById("badgeDone");
+
+// bootstrap modal and toast (we have to make them with "new bootstrap..." first)
+const deleteModal = new bootstrap.Modal(document.getElementById("deleteModal"));
+const deleteTaskName = document.getElementById("deleteTaskName");
+const confirmDeleteBtn = document.getElementById("confirmDeleteBtn");
+const saveToast = new bootstrap.Toast(document.getElementById("saveToast"), { delay: 2000 });
+
+// here we remember which task should be deleted when you click "Löschen" in the modal
+let taskIdToDelete = null;
+
+// shows the date of today at the top, like "Donnerstag, 26. November 2026"
+function showToday() {
+  let today = new Date();
+  let text = today.toLocaleDateString("de-CH", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  });
+  document.getElementById("todayText").textContent = text;
+}
 
 // puts all subjects from tasks.js into the dropdown
 function fillSubjectDropdown() {
@@ -27,93 +52,99 @@ function fillSubjectDropdown() {
   }
 }
 
-// makes the html for one task (one <li>)
+// makes a small bootstrap badge, for example the "Überfällig" one
+function makeBadge(text, classes) {
+  let badge = document.createElement("span");
+  badge.className = "badge " + classes;
+  badge.textContent = text;
+  return badge;
+}
+
+// makes the html for one task (one <li> in the bootstrap list-group)
 function createTaskElement(task) {
   let li = document.createElement("li");
-  li.className = "task";
-  if (task.done) {
-    li.classList.add("done");
-  }
-  // every subject has its own color for the left border and the badge
+  li.className = "list-group-item task-item d-flex align-items-start gap-3 py-3";
+  // every subject has its own color for the left line and the badge
   li.style.setProperty("--subject-color", getSubjectColor(task.subject));
 
-  // checkbox to mark as done
+  // checkbox to mark as done (form-check-input is the bootstrap style)
   let checkbox = document.createElement("input");
   checkbox.type = "checkbox";
+  checkbox.className = "form-check-input mt-1 flex-shrink-0";
+  checkbox.id = "check-" + task.id;
   checkbox.checked = task.done;
-  checkbox.setAttribute("aria-label", "Als erledigt markieren");
   checkbox.addEventListener("change", function () {
     toggleTask(task.id);
     renderTasks();
   });
 
   // the middle part with title, description and date
-  let body = document.createElement("div");
-  body.className = "task-body";
+  let textBox = document.createElement("div");
+  textBox.className = "task-text flex-grow-1";
+  if (task.done) {
+    // opacity-50 is from bootstrap and makes it a bit see-through
+    textBox.classList.add("opacity-50");
+  }
 
-  let title = document.createElement("div");
-  title.className = "task-title";
+  // we use a label so you can also click on the title to check it
+  let title = document.createElement("label");
+  title.className = "fw-semibold d-block text-break";
+  title.htmlFor = checkbox.id;
   // we use textContent and not innerHTML so nobody can put html code in the title
   title.textContent = task.title;
-  body.appendChild(title);
+  if (task.done) {
+    title.classList.add("text-decoration-line-through");
+  }
+  textBox.appendChild(title);
 
   // only show the description if there is one
   if (task.description) {
     let desc = document.createElement("div");
-    desc.className = "task-desc";
+    desc.className = "small text-secondary text-break";
     desc.textContent = task.description;
-    body.appendChild(desc);
+    textBox.appendChild(desc);
   }
 
   let meta = document.createElement("div");
-  meta.className = "task-meta";
+  meta.className = "d-flex flex-wrap align-items-center gap-2 mt-2 small";
 
-  let badge = document.createElement("span");
-  badge.className = "badge";
-  badge.textContent = task.subject;
-  meta.appendChild(badge);
+  meta.appendChild(makeBadge(task.subject, "rounded-pill subject-badge"));
 
   let date = document.createElement("span");
+  date.className = "text-secondary";
   date.textContent = "Fällig: " + formatDate(task.dueDate);
   meta.appendChild(date);
 
-  // show a warning if its due today or already too late (only for open tasks)
+  // show a warning if its due soon or already too late (only for open tasks)
   if (!task.done) {
     let days = daysUntil(task.dueDate);
-    let hint = document.createElement("span");
     if (days < 0) {
-      hint.className = "due-late";
-      hint.textContent = "Überfällig!";
-      meta.appendChild(hint);
+      meta.appendChild(makeBadge("Überfällig!", "text-bg-danger"));
     } else if (days === 0) {
-      hint.className = "due-today";
-      hint.textContent = "Heute fällig";
-      meta.appendChild(hint);
+      meta.appendChild(makeBadge("Heute fällig", "text-bg-warning"));
     } else if (days === 1) {
-      hint.className = "due-today";
-      hint.textContent = "Morgen fällig";
-      meta.appendChild(hint);
+      meta.appendChild(makeBadge("Morgen fällig", "bg-warning-subtle text-warning-emphasis"));
     }
   }
 
-  body.appendChild(meta);
+  textBox.appendChild(meta);
 
   // the x button to delete
   let deleteBtn = document.createElement("button");
-  deleteBtn.className = "delete-btn";
+  deleteBtn.type = "button";
+  deleteBtn.className = "btn btn-sm btn-outline-danger border-0";
   deleteBtn.textContent = "✕";
   deleteBtn.title = "Löschen";
   deleteBtn.setAttribute("aria-label", "Aufgabe löschen");
   deleteBtn.addEventListener("click", function () {
-    // ask first so you dont delete something by accident
-    if (confirm("Aufgabe \"" + task.title + "\" wirklich löschen?")) {
-      deleteTask(task.id);
-      renderTasks();
-    }
+    // we dont delete it right away, first we ask with the bootstrap modal
+    taskIdToDelete = task.id;
+    deleteTaskName.textContent = task.title;
+    deleteModal.show();
   });
 
   li.appendChild(checkbox);
-  li.appendChild(body);
+  li.appendChild(textBox);
   li.appendChild(deleteBtn);
   return li;
 }
@@ -136,12 +167,27 @@ function renderTasks() {
   }
 
   // show the "no tasks" text only when the list is empty
-  openEmpty.style.display = openTasks.length === 0 ? "block" : "none";
-  doneEmpty.style.display = doneTasks.length === 0 ? "block" : "none";
+  // d-none is the bootstrap class to hide something
+  openEmpty.classList.toggle("d-none", openTasks.length > 0);
+  doneEmpty.classList.toggle("d-none", doneTasks.length > 0);
 
-  // update the numbers at the top
+  // update all the numbers
   countOpen.textContent = openTasks.length;
+  countSoon.textContent = countDueSoon();
   countDone.textContent = doneTasks.length;
+  badgeOpen.textContent = openTasks.length;
+  badgeDone.textContent = doneTasks.length;
+}
+
+// checks one field, if its empty it gets red (is-invalid is from bootstrap)
+// gives back true if the field is ok
+function checkField(input, value) {
+  if (value === "") {
+    input.classList.add("is-invalid");
+    return false;
+  }
+  input.classList.remove("is-invalid");
+  return true;
 }
 
 // what happens when you click "Hinzufügen"
@@ -155,13 +201,16 @@ form.addEventListener("submit", function (event) {
   let dueDate = dueDateInput.value;
   let description = descriptionInput.value.trim();
 
-  // check if everything important is filled in
-  if (title === "" || subject === "" || dueDate === "") {
-    formError.textContent = "Bitte Titel, Fach und Abgabetermin ausfüllen.";
+  // check all 3 fields (not with || because then it stops after the first one
+  // and the other fields dont get red)
+  let titleOk = checkField(titleInput, title);
+  let subjectOk = checkField(subjectSelect, subject);
+  let dateOk = checkField(dueDateInput, dueDate);
+
+  if (!titleOk || !subjectOk || !dateOk) {
     return;
   }
 
-  formError.textContent = "";
   addTask(title, subject, dueDate, description);
 
   // make the form empty again for the next task
@@ -169,8 +218,31 @@ form.addEventListener("submit", function (event) {
   titleInput.focus();
 
   renderTasks();
+  saveToast.show();
+});
+
+// when you start typing again the red border goes away
+titleInput.addEventListener("input", function () {
+  titleInput.classList.remove("is-invalid");
+});
+subjectSelect.addEventListener("change", function () {
+  subjectSelect.classList.remove("is-invalid");
+});
+dueDateInput.addEventListener("change", function () {
+  dueDateInput.classList.remove("is-invalid");
+});
+
+// when you click "Löschen" inside the modal
+confirmDeleteBtn.addEventListener("click", function () {
+  if (taskIdToDelete !== null) {
+    deleteTask(taskIdToDelete);
+    taskIdToDelete = null;
+    renderTasks();
+  }
+  deleteModal.hide();
 });
 
 // this runs when the page is loaded
+showToday();
 fillSubjectDropdown();
 renderTasks();

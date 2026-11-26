@@ -1,95 +1,177 @@
 <!DOCTYPE html>
-<html lang="de">
+<!-- data-bs-theme="dark" turns on the dark mode from bootstrap for the whole page -->
+<html lang="de" data-bs-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="dark">
   <title>Smart School Planner</title>
   <!-- the little icon in the browser tab -->
   <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+
+  <!-- bootstrap is saved in our lib folder so it also works without internet (for the demo in school) -->
+  <link rel="stylesheet" href="lib/bootstrap/css/bootstrap.min.css">
+  <!-- our own css comes AFTER bootstrap so we can change some things -->
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="d-flex flex-column min-vh-100">
 
-  <!-- top part with logo and name -->
-  <header class="header">
-    <img src="img/logo.svg" alt="Schutzengel Logo" class="logo">
-    <div>
-      <h1>Smart School Planner</h1>
-      <p class="motto">Schütze dich vor vergessenen Hausaufgaben.</p>
+  <!-- ===== navbar at the top ===== -->
+  <nav class="navbar sticky-top bg-body-tertiary border-bottom">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2 fw-semibold" href="#">
+        <img src="img/logo.svg" alt="Schutzengel Logo" width="36" height="36">
+        Smart School Planner
+      </a>
+      <span class="navbar-text small text-primary d-none d-md-inline">
+        Schütze dich vor vergessenen Hausaufgaben.
+      </span>
     </div>
-  </header>
+  </nav>
 
-  <main class="container">
+  <main class="container py-4 flex-grow-1">
 
-    <!-- small numbers how many tasks are open and done -->
-    <section class="stats">
-      <div class="stat">
-        <span class="stat-number" id="countOpen">0</span>
-        <span class="stat-label">Offen</span>
-      </div>
-      <div class="stat">
-        <span class="stat-number" id="countDone">0</span>
-        <span class="stat-label">Erledigt</span>
-      </div>
-    </section>
+    <!-- ===== greeting with the date of today ===== -->
+    <div class="mb-4">
+      <p class="text-secondary mb-1" id="todayText">Heute</p>
+      <h1 class="h3 fw-bold mb-1">Deine Aufgaben auf einen Blick</h1>
+      <!-- on the phone the motto is not in the navbar so we show it here -->
+      <p class="text-primary small mb-0 d-md-none">Schütze dich vor vergessenen Hausaufgaben.</p>
+    </div>
 
-    <!-- the form to add a new task -->
-    <section class="card">
-      <h2>Neue Aufgabe</h2>
-      <form id="taskForm" novalidate>
-        <div class="form-row">
-          <label for="title">Titel *</label>
-          <input type="text" id="title" placeholder="z.B. Vokabeln Unit 4 lernen" maxlength="100">
-        </div>
-
-        <div class="form-grid">
-          <div class="form-row">
-            <label for="subject">Fach *</label>
-            <select id="subject">
-              <option value="">Fach wählen …</option>
-              <!-- the subjects get added with javascript (see tasks.js) -->
-            </select>
-          </div>
-
-          <div class="form-row">
-            <label for="dueDate">Abgabetermin *</label>
-            <input type="date" id="dueDate">
+    <!-- ===== 3 small cards with numbers ===== -->
+    <div class="row g-3 mb-4">
+      <div class="col-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <div class="small text-secondary">Offen</div>
+            <div class="fs-2 fw-bold" id="countOpen">0</div>
           </div>
         </div>
+      </div>
+      <div class="col-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <div class="small text-secondary">Bald fällig</div>
+            <div class="fs-2 fw-bold text-warning" id="countSoon">0</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <div class="small text-secondary">Erledigt</div>
+            <div class="fs-2 fw-bold text-success-emphasis" id="countDone">0</div>
+          </div>
+        </div>
+      </div>
+    </div>
 
-        <div class="form-row">
-          <label for="description">Beschreibung (optional)</label>
-          <textarea id="description" rows="2" placeholder="z.B. Seite 42, Nr. 1–5" maxlength="300"></textarea>
+    <!-- bootstrap grid: on big screens form left (4 columns) and lists right (8 columns) -->
+    <div class="row g-4">
+
+      <!-- ===== form to add a new task ===== -->
+      <div class="col-lg-4">
+        <div class="card">
+          <div class="card-header fw-semibold">Neue Aufgabe</div>
+          <div class="card-body">
+            <form id="taskForm" novalidate>
+              <div class="mb-3">
+                <label for="title" class="form-label">Titel *</label>
+                <input type="text" class="form-control" id="title" placeholder="z.B. Vokabeln Unit 4 lernen" maxlength="100">
+                <!-- this text only shows when the input has the class is-invalid -->
+                <div class="invalid-feedback">Bitte einen Titel eingeben.</div>
+              </div>
+
+              <div class="mb-3">
+                <label for="subject" class="form-label">Fach *</label>
+                <select class="form-select" id="subject">
+                  <option value="">Fach wählen …</option>
+                  <!-- the subjects get added with javascript (see tasks.js) -->
+                </select>
+                <div class="invalid-feedback">Bitte ein Fach wählen.</div>
+              </div>
+
+              <div class="mb-3">
+                <label for="dueDate" class="form-label">Abgabetermin *</label>
+                <input type="date" class="form-control" id="dueDate">
+                <div class="invalid-feedback">Bitte einen Abgabetermin wählen.</div>
+              </div>
+
+              <div class="mb-3">
+                <label for="description" class="form-label">Beschreibung <span class="text-secondary">(optional)</span></label>
+                <textarea class="form-control" id="description" rows="2" placeholder="z.B. Seite 42, Nr. 1–5" maxlength="300"></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary w-100 fw-semibold">+ Hinzufügen</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== the two lists ===== -->
+      <div class="col-lg-8">
+
+        <div class="card mb-4">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <span class="fw-semibold">Offene Aufgaben</span>
+            <span class="badge rounded-pill text-bg-primary" id="badgeOpen">0</span>
+          </div>
+          <ul class="list-group list-group-flush" id="openList"></ul>
+          <div class="card-body text-secondary fst-italic" id="openEmpty">
+            Keine offenen Aufgaben. Dein Schutzengel hat Pause 😇
+          </div>
         </div>
 
-        <!-- here we show an error if something is missing -->
-        <p class="error" id="formError"></p>
+        <div class="card">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <span class="fw-semibold">Erledigt</span>
+            <span class="badge rounded-pill text-bg-success" id="badgeDone">0</span>
+          </div>
+          <ul class="list-group list-group-flush" id="doneList"></ul>
+          <div class="card-body text-secondary fst-italic" id="doneEmpty">
+            Noch nichts erledigt.
+          </div>
+        </div>
 
-        <button type="submit" class="btn">+ Hinzufügen</button>
-      </form>
-    </section>
-
-    <!-- list with the open tasks -->
-    <section>
-      <h2>Offene Aufgaben</h2>
-      <ul class="task-list" id="openList"></ul>
-      <p class="empty" id="openEmpty">Keine offenen Aufgaben. Dein Schutzengel hat Pause 😇</p>
-    </section>
-
-    <!-- list with the done tasks -->
-    <section>
-      <h2>Erledigt</h2>
-      <ul class="task-list" id="doneList"></ul>
-      <p class="empty" id="doneEmpty">Noch nichts erledigt.</p>
-    </section>
-
+      </div>
+    </div>
   </main>
 
-  <footer class="footer">
+  <footer class="border-top py-3 text-center small text-secondary">
     M431 · Gruppe 2 · Jan, Fabrice und Robin
   </footer>
 
+  <!-- ===== bootstrap modal: asks before deleting ===== -->
+  <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="deleteModalLabel">Aufgabe löschen?</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Schliessen"></button>
+        </div>
+        <div class="modal-body">
+          Willst du „<span id="deleteTaskName" class="fw-semibold"></span>“ wirklich löschen?
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Abbrechen</button>
+          <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Löschen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== bootstrap toast: small message bottom right after saving ===== -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="saveToast" class="toast align-items-center text-bg-success border-0" role="status" aria-live="polite" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body">Aufgabe gespeichert 😇</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Schliessen"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- bootstrap javascript (we need it for the modal and the toast) -->
+  <script src="lib/bootstrap/js/bootstrap.bundle.min.js"></script>
   <!-- the order is important!! storage first, then tasks, then app -->
   <script src="js/storage.js"></script>
   <script src="js/tasks.js"></script>
