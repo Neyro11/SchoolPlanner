@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- our logo: a simple guardian angel (Schutzengel) -->
+  <!-- the two wings together make the letter M (like in sMart) -->
+
+  <!-- halo -->
+  <ellipse cx="32" cy="8" rx="8" ry="2.8" stroke="#5eead4" stroke-width="2.6"/>
+
+  <!-- head -->
+  <circle cx="32" cy="18.5" r="5.2" fill="#5eead4"/>
+
+  <!-- wings = M -->
+  <path d="M9 55 C 6 40, 9 27, 15 21 L 32 41 L 49 21 C 55 27, 58 40, 55 55"
+        stroke="#5eead4" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Smart School Planner</title>
+  <!-- the little icon in the browser tab -->
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- top part with logo and name -->
+  <header class="header">
+    <img src="img/logo.svg" alt="Schutzengel Logo" class="logo">
+    <div>
+      <h1>Smart School Planner</h1>
+      <p class="motto">Schütze dich vor vergessenen Hausaufgaben.</p>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- small numbers how many tasks are open and done -->
+    <section class="stats">
+      <div class="stat">
+        <span class="stat-number" id="countOpen">0</span>
+        <span class="stat-label">Offen</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number" id="countDone">0</span>
+        <span class="stat-label">Erledigt</span>
+      </div>
+    </section>
+
+    <!-- the form to add a new task -->
+    <section class="card">
+      <h2>Neue Aufgabe</h2>
+      <form id="taskForm" novalidate>
+        <div class="form-row">
+          <label for="title">Titel *</label>
+          <input type="text" id="title" placeholder="z.B. Vokabeln Unit 4 lernen" maxlength="100">
+        </div>
+
+        <div class="form-grid">
+          <div class="form-row">
+            <label for="subject">Fach *</label>
+            <select id="subject">
+              <option value="">Fach wählen …</option>
+              <!-- the subjects get added with javascript (see tasks.js) -->
+            </select>
+          </div>
+
+          <div class="form-row">
+            <label for="dueDate">Abgabetermin *</label>
+            <input type="date" id="dueDate">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label for="description">Beschreibung (optional)</label>
+          <textarea id="description" rows="2" placeholder="z.B. Seite 42, Nr. 1–5" maxlength="300"></textarea>
+        </div>
+
+        <!-- here we show an error if something is missing -->
+        <p class="error" id="formError"></p>
+
+        <button type="submit" class="btn">+ Hinzufügen</button>
+      </form>
+    </section>
+
+    <!-- list with the open tasks -->
+    <section>
+      <h2>Offene Aufgaben</h2>
+      <ul class="task-list" id="openList"></ul>
+      <p class="empty" id="openEmpty">Keine offenen Aufgaben. Dein Schutzengel hat Pause 😇</p>
+    </section>
+
+    <!-- list with the done tasks -->
+    <section>
+      <h2>Erledigt</h2>
+      <ul class="task-list" id="doneList"></ul>
+      <p class="empty" id="doneEmpty">Noch nichts erledigt.</p>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    M431 · Gruppe 2 · Jan, Fabrice und Robin
+  </footer>
+
+  <!-- the order is important!! storage first, then tasks, then app -->
+  <script src="js/storage.js"></script>
+  <script src="js/tasks.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
