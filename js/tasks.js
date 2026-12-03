@@ -121,6 +121,17 @@ function getOpenTasks() {
   return sortByDueDate(open);
 }
 
+// gives back only the tasks of one subject
+// if subject is empty ("") we just give back all of them
+function filterBySubject(list, subject) {
+  if (subject === "") {
+    return list;
+  }
+  return list.filter(function (task) {
+    return task.subject === subject;
+  });
+}
+
 // counts the open tasks that are due in the next 2 days (or already too late)
 function countDueSoon() {
   let count = 0;

@@ -9,6 +9,7 @@ const titleInput = document.getElementById("title");
 const subjectSelect = document.getElementById("subject");
 const dueDateInput = document.getElementById("dueDate");
 const descriptionInput = document.getElementById("description");
+const filterSelect = document.getElementById("filterSubject");
 
 const openList = document.getElementById("openList");
 const doneList = document.getElementById("doneList");
@@ -42,13 +43,14 @@ function showToday() {
   document.getElementById("todayText").textContent = text;
 }
 
-// puts all subjects from tasks.js into the dropdown
-function fillSubjectDropdown() {
+// puts all subjects from tasks.js into a dropdown
+// we need it two times (form and filter) so the select is a parameter
+function fillSubjectDropdown(select) {
   for (let i = 0; i < SUBJECTS.length; i++) {
     let option = document.createElement("option");
     option.value = SUBJECTS[i].name;
     option.textContent = SUBJECTS[i].name;
-    subjectSelect.appendChild(option);
+    select.appendChild(option);
   }
 }
 
@@ -152,8 +154,14 @@ function createTaskElement(task) {
 // draws both lists new
 // we call this every time something changes
 function renderTasks() {
-  let openTasks = getOpenTasks();
-  let doneTasks = getDoneTasks();
+  // the numbers at the top always count ALL tasks, the filter is only for the lists
+  let allOpen = getOpenTasks();
+  let allDone = getDoneTasks();
+
+  // only show the tasks of the subject that is chosen in the filter
+  let subject = filterSelect.value;
+  let openTasks = filterBySubject(allOpen, subject);
+  let doneTasks = filterBySubject(allDone, subject);
 
   // first make the lists empty, otherwise we have everything twice
   openList.innerHTML = "";
@@ -171,10 +179,19 @@ function renderTasks() {
   openEmpty.classList.toggle("d-none", openTasks.length > 0);
   doneEmpty.classList.toggle("d-none", doneTasks.length > 0);
 
-  // update all the numbers
-  countOpen.textContent = openTasks.length;
+  // other text when the list is only empty because of the filter
+  if (subject === "") {
+    openEmpty.textContent = "Keine offenen Aufgaben. Dein Schutzengel hat Pause 😇";
+    doneEmpty.textContent = "Noch nichts erledigt.";
+  } else {
+    openEmpty.textContent = "Keine offenen Aufgaben in " + subject + ".";
+    doneEmpty.textContent = "Nichts erledigt in " + subject + ".";
+  }
+
+  // update all the numbers (top = all tasks, badges at the lists = filtered)
+  countOpen.textContent = allOpen.length;
   countSoon.textContent = countDueSoon();
-  countDone.textContent = doneTasks.length;
+  countDone.textContent = allDone.length;
   badgeOpen.textContent = openTasks.length;
   badgeDone.textContent = doneTasks.length;
 }
@@ -242,7 +259,13 @@ confirmDeleteBtn.addEventListener("click", function () {
   deleteModal.hide();
 });
 
+// when you choose another subject in the filter we draw the lists new
+filterSelect.addEventListener("change", function () {
+  renderTasks();
+});
+
 // this runs when the page is loaded
 showToday();
-fillSubjectDropdown();
+fillSubjectDropdown(subjectSelect);
+fillSubjectDropdown(filterSelect);
 renderTasks();

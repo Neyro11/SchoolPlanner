@@ -22,6 +22,6 @@ Mit der App kann man Hausaufgaben mit Fach und Abgabetermin eintragen. Die Aufga
 - [x] Übersicht nach Abgabetermin sortiert
 - [x] Aufgaben als offen/erledigt markieren
 - [x] Lokal speichern
-- [ ] Nach Fach filtern
+- [x] Nach Fach filtern
 - [ ] Stundenplan
 - [ ] Erinnerungen
