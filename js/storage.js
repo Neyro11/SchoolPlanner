@@ -86,3 +86,40 @@ function saveLessons(lessons) {
     console.log("could not save the timetable :(", e);
   }
 }
+
+// ===== settings =====
+// here we save the settings for the reminders
+const SETTINGS_KEY = "ssp_settings";
+
+// loads the settings, if there is nothing saved we use the default settings
+function loadSettings() {
+  // default: reminders are on and start 1 day before the due date
+  let settings = { remindersOn: true, daysBefore: 1 };
+
+  try {
+    let saved = localStorage.getItem(SETTINGS_KEY);
+    if (saved !== null) {
+      let parsed = JSON.parse(saved);
+      // we only take the values that are really there, so nothing breaks
+      if (typeof parsed.remindersOn === "boolean") {
+        settings.remindersOn = parsed.remindersOn;
+      }
+      if (typeof parsed.daysBefore === "number") {
+        settings.daysBefore = parsed.daysBefore;
+      }
+    }
+  } catch (e) {
+    console.log("could not load the settings, using the default ones", e);
+  }
+
+  return settings;
+}
+
+// saves the settings
+function saveSettings(settings) {
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  } catch (e) {
+    console.log("could not save the settings :(", e);
+  }
+}

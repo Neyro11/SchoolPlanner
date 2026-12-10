@@ -77,3 +77,9 @@
 .task-text {
   min-width: 0;
 }
+
+/* the switch in the settings: when you click it bootstrap makes the dot blue,
+   we want our turquoise (the dot is a small svg picture, so we have to change the picture) */
+.form-switch .form-check-input:focus:not(:checked) {
+  --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%235eead4'/%3e%3c/svg%3e");
+}

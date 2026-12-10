@@ -14,16 +14,17 @@ Mit der App kann man Hausaufgaben mit Fach und Abgabetermin eintragen. Die Aufga
 - `js/tasks.js`: hinzufügen, abhaken, löschen, sortieren, filtern
 - `js/timetable.js`: Stundenplan (Lektionen hinzufügen, löschen, sortieren)
 - `js/timetable-view.js`: zeigt den Stundenplan an
+- `js/reminders.js`: Erinnerungen und Einstellungen
 - `js/app.js`: verbindet die Seite mit dem JavaScript
 - `img/logo.svg`: unser Logo (Schutzengel)
 - `lib/bootstrap/`: Bootstrap 5.3.3
 - `abgabe/`: PDF und Screenshot für Meilenstein 1
 
-## Stand Meilenstein 1
+## Stand
 - [x] Aufgabe mit Titel, Fach und Abgabetermin erfassen
 - [x] Übersicht nach Abgabetermin sortiert
 - [x] Aufgaben als offen/erledigt markieren
 - [x] Lokal speichern
 - [x] Nach Fach filtern
 - [x] Stundenplan
-- [ ] Erinnerungen
+- [x] Erinnerungen (mit Einstellungen)

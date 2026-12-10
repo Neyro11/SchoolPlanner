@@ -215,6 +215,9 @@ function renderTasks() {
   countDone.textContent = allDone.length;
   badgeOpen.textContent = openTasks.length;
   badgeDone.textContent = doneTasks.length;
+
+  // when the tasks change the reminders can change too (renderReminders is in reminders.js)
+  renderReminders();
 }
 
 // checks one field, if its empty it gets red (is-invalid is from bootstrap)
