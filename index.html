@@ -33,10 +33,26 @@
     <!-- ===== greeting with the date of today ===== -->
     <div class="mb-4">
       <p class="text-secondary mb-1" id="todayText">Heute</p>
-      <h1 class="h3 fw-bold mb-1">Deine Aufgaben auf einen Blick</h1>
+      <h1 class="h3 fw-bold mb-1">Dein Schulalltag auf einen Blick</h1>
       <!-- on the phone the motto is not in the navbar so we show it here -->
       <p class="text-primary small mb-0 d-md-none">Schütze dich vor vergessenen Hausaufgaben.</p>
     </div>
+
+    <!-- ===== bootstrap tabs: switch between tasks and timetable ===== -->
+    <!-- data-bs-toggle="tab" makes it work, we dont need our own javascript for this -->
+    <ul class="nav nav-tabs mb-4" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="tasks-tab" data-bs-toggle="tab" data-bs-target="#tasksPane" type="button" role="tab" aria-controls="tasksPane" aria-selected="true">Aufgaben</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="timetable-tab" data-bs-toggle="tab" data-bs-target="#timetablePane" type="button" role="tab" aria-controls="timetablePane" aria-selected="false">Stundenplan</button>
+      </li>
+    </ul>
+
+    <div class="tab-content">
+
+    <!-- ===== TAB 1: tasks ===== -->
+    <div class="tab-pane fade show active" id="tasksPane" role="tabpanel" aria-labelledby="tasks-tab" tabindex="0">
 
     <!-- ===== 3 small cards with numbers ===== -->
     <div class="row g-3 mb-4">
@@ -144,6 +160,72 @@
 
       </div>
     </div>
+    </div>
+    <!-- ===== end of TAB 1 ===== -->
+
+    <!-- ===== TAB 2: timetable ===== -->
+    <div class="tab-pane fade" id="timetablePane" role="tabpanel" aria-labelledby="timetable-tab" tabindex="0">
+      <div class="row g-4">
+
+        <!-- form to add a lesson -->
+        <div class="col-lg-4">
+          <div class="card">
+            <div class="card-header fw-semibold">Neue Lektion</div>
+            <div class="card-body">
+              <form id="lessonForm" novalidate>
+                <div class="mb-3">
+                  <label for="lessonDay" class="form-label">Wochentag *</label>
+                  <select class="form-select" id="lessonDay">
+                    <option value="">Tag wählen …</option>
+                    <!-- the days get added with javascript (see timetable.js) -->
+                  </select>
+                  <div class="invalid-feedback">Bitte einen Tag wählen.</div>
+                </div>
+
+                <!-- start and end time next to each other -->
+                <div class="row g-2 mb-3">
+                  <div class="col-6">
+                    <label for="lessonStart" class="form-label">Von *</label>
+                    <input type="time" class="form-control" id="lessonStart">
+                    <div class="invalid-feedback" id="lessonStartError">Startzeit fehlt.</div>
+                  </div>
+                  <div class="col-6">
+                    <label for="lessonEnd" class="form-label">Bis *</label>
+                    <input type="time" class="form-control" id="lessonEnd">
+                    <!-- the text here changes with javascript, because there are different errors -->
+                    <div class="invalid-feedback" id="lessonEndError">Endzeit fehlt.</div>
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <label for="lessonSubject" class="form-label">Fach *</label>
+                  <select class="form-select" id="lessonSubject">
+                    <option value="">Fach wählen …</option>
+                  </select>
+                  <div class="invalid-feedback">Bitte ein Fach wählen.</div>
+                </div>
+
+                <div class="mb-3">
+                  <label for="lessonRoom" class="form-label">Zimmer <span class="text-secondary">(optional)</span></label>
+                  <input type="text" class="form-control" id="lessonRoom" placeholder="z.B. 204" maxlength="20">
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 fw-semibold">+ Lektion speichern</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- the week, every day is a card (made with javascript) -->
+        <div class="col-lg-8">
+          <div id="weekView"></div>
+        </div>
+
+      </div>
+    </div>
+    <!-- ===== end of TAB 2 ===== -->
+
+    </div>
   </main>
 
   <footer class="border-top py-3 text-center small text-secondary">
@@ -173,7 +255,7 @@
   <div class="toast-container position-fixed bottom-0 end-0 p-3">
     <div id="saveToast" class="toast align-items-center text-bg-success border-0" role="status" aria-live="polite" aria-atomic="true">
       <div class="d-flex">
-        <div class="toast-body">Aufgabe gespeichert 😇</div>
+        <div class="toast-body" id="toastText">Aufgabe gespeichert 😇</div>
         <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Schliessen"></button>
       </div>
     </div>
@@ -181,9 +263,12 @@
 
   <!-- bootstrap javascript (we need it for the modal and the toast) -->
   <script src="lib/bootstrap/js/bootstrap.bundle.min.js"></script>
-  <!-- the order is important!! storage first, then tasks, then app -->
+  <!-- the order is important!! storage first, then the logic, then the files that change the html -->
   <script src="js/storage.js"></script>
   <script src="js/tasks.js"></script>
+  <script src="js/timetable.js"></script>
   <script src="js/app.js"></script>
+  <!-- timetable-view needs things from app.js (like the modal) so it comes last -->
+  <script src="js/timetable-view.js"></script>
 </body>
 </html>

@@ -11,7 +11,9 @@ Mit der App kann man Hausaufgaben mit Fach und Abgabetermin eintragen. Die Aufga
 - `index.html`: die Seite
 - `css/style.css`: eigene Farben und kleine Anpassungen
 - `js/storage.js`: speichern und laden
-- `js/tasks.js`: hinzufügen, abhaken, löschen, sortieren
+- `js/tasks.js`: hinzufügen, abhaken, löschen, sortieren, filtern
+- `js/timetable.js`: Stundenplan (Lektionen hinzufügen, löschen, sortieren)
+- `js/timetable-view.js`: zeigt den Stundenplan an
 - `js/app.js`: verbindet die Seite mit dem JavaScript
 - `img/logo.svg`: unser Logo (Schutzengel)
 - `lib/bootstrap/`: Bootstrap 5.3.3
@@ -23,5 +25,5 @@ Mit der App kann man Hausaufgaben mit Fach und Abgabetermin eintragen. Die Aufga
 - [x] Aufgaben als offen/erledigt markieren
 - [x] Lokal speichern
 - [x] Nach Fach filtern
-- [ ] Stundenplan
+- [x] Stundenplan
 - [ ] Erinnerungen

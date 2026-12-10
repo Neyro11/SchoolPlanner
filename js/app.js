@@ -24,12 +24,35 @@ const badgeDone = document.getElementById("badgeDone");
 
 // bootstrap modal and toast (we have to make them with "new bootstrap..." first)
 const deleteModal = new bootstrap.Modal(document.getElementById("deleteModal"));
+const deleteModalTitle = document.getElementById("deleteModalLabel");
 const deleteTaskName = document.getElementById("deleteTaskName");
 const confirmDeleteBtn = document.getElementById("confirmDeleteBtn");
 const saveToast = new bootstrap.Toast(document.getElementById("saveToast"), { delay: 2000 });
+const toastText = document.getElementById("toastText");
 
-// here we remember which task should be deleted when you click "Löschen" in the modal
-let taskIdToDelete = null;
+// here we remember what should be deleted when you click "Löschen" in the modal
+// deleteType is "task" or "lesson" because we use the same modal for both
+let deleteType = "";
+let deleteId = null;
+
+// opens the modal and asks if you really want to delete it
+function askBeforeDelete(type, id, name) {
+  deleteType = type;
+  deleteId = id;
+  if (type === "task") {
+    deleteModalTitle.textContent = "Aufgabe löschen?";
+  } else {
+    deleteModalTitle.textContent = "Lektion löschen?";
+  }
+  deleteTaskName.textContent = name;
+  deleteModal.show();
+}
+
+// shows the small green message bottom right
+function showToast(text) {
+  toastText.textContent = text;
+  saveToast.show();
+}
 
 // shows the date of today at the top, like "Donnerstag, 26. November 2026"
 function showToday() {
@@ -140,9 +163,7 @@ function createTaskElement(task) {
   deleteBtn.setAttribute("aria-label", "Aufgabe löschen");
   deleteBtn.addEventListener("click", function () {
     // we dont delete it right away, first we ask with the bootstrap modal
-    taskIdToDelete = task.id;
-    deleteTaskName.textContent = task.title;
-    deleteModal.show();
+    askBeforeDelete("task", task.id, task.title);
   });
 
   li.appendChild(checkbox);
@@ -235,7 +256,7 @@ form.addEventListener("submit", function (event) {
   titleInput.focus();
 
   renderTasks();
-  saveToast.show();
+  showToast("Aufgabe gespeichert 😇");
 });
 
 // when you start typing again the red border goes away
@@ -251,11 +272,16 @@ dueDateInput.addEventListener("change", function () {
 
 // when you click "Löschen" inside the modal
 confirmDeleteBtn.addEventListener("click", function () {
-  if (taskIdToDelete !== null) {
-    deleteTask(taskIdToDelete);
-    taskIdToDelete = null;
+  if (deleteType === "task") {
+    deleteTask(deleteId);
     renderTasks();
+  } else if (deleteType === "lesson") {
+    // renderTimetable is in timetable-view.js
+    deleteLesson(deleteId);
+    renderTimetable();
   }
+  deleteType = "";
+  deleteId = null;
   deleteModal.hide();
 });
 

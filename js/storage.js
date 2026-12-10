@@ -45,3 +45,44 @@ function saveTasks(tasks) {
     console.log("could not save the tasks :(", e);
   }
 }
+
+// ===== timetable =====
+// the timetable gets its own name in localStorage so it doesnt mix with the tasks
+const LESSONS_KEY = "ssp_lessons";
+
+// loads the lessons of the timetable
+// (its almost the same like loadTasks, maybe we make one function for both later)
+function loadLessons() {
+  let saved = null;
+
+  try {
+    saved = localStorage.getItem(LESSONS_KEY);
+  } catch (e) {
+    console.log("could not read the timetable from localStorage", e);
+    return [];
+  }
+
+  if (saved === null) {
+    return [];
+  }
+
+  try {
+    let lessons = JSON.parse(saved);
+    if (!Array.isArray(lessons)) {
+      return [];
+    }
+    return lessons;
+  } catch (e) {
+    console.log("the saved timetable is broken, starting with empty list", e);
+    return [];
+  }
+}
+
+// saves all lessons into localStorage
+function saveLessons(lessons) {
+  try {
+    localStorage.setItem(LESSONS_KEY, JSON.stringify(lessons));
+  } catch (e) {
+    console.log("could not save the timetable :(", e);
+  }
+}
