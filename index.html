@@ -8,6 +8,12 @@
   <!-- the little icon in the browser tab -->
   <link rel="icon" href="img/logo.svg" type="image/svg+xml">
 
+  <!-- PWA: the manifest tells the browser the name, icon and colors when you install the app -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f1419">
+  <!-- iphones dont use the manifest icon, they need this one -->
+  <link rel="apple-touch-icon" href="img/icons/icon-180.png">
+
   <!-- bootstrap is saved in our lib folder so it also works without internet (for the demo in school) -->
   <link rel="stylesheet" href="lib/bootstrap/css/bootstrap.min.css">
   <!-- our own css comes AFTER bootstrap so we can change some things -->
@@ -26,6 +32,12 @@
         <span class="navbar-text small text-primary d-none d-lg-inline me-2">
           Schütze dich vor vergessenen Hausaufgaben.
         </span>
+        <!-- only visible when there is no internet (see pwa.js) -->
+        <span class="badge text-bg-secondary d-none" id="offlineBadge">Offline</span>
+        <!-- only visible when the browser says the app can be installed (see pwa.js) -->
+        <button type="button" class="btn btn-sm btn-outline-primary d-none" id="installBtn" title="App installieren">
+          ⬇ Installieren
+        </button>
         <!-- the bell shows how many reminders there are, click opens the reminder again -->
         <button type="button" class="btn btn-sm btn-outline-warning" id="reminderBell" title="Erinnerungen anzeigen" aria-label="Erinnerungen anzeigen">
           🔔 <span id="reminderCount">0</span>
@@ -323,5 +335,7 @@
   <script src="js/app.js"></script>
   <!-- timetable-view needs things from app.js (like the modal) so it comes last -->
   <script src="js/timetable-view.js"></script>
+  <!-- pwa.js uses showToast() from app.js, so it comes at the very end -->
+  <script src="js/pwa.js"></script>
 </body>
 </html>
